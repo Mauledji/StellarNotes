@@ -17,3 +17,12 @@ external void deleteMission(String id);
 
 @JS('getMissionTimestamp')
 external String getMissionTimestamp();
+
+@JS('getBrowserInfo')
+external String getBrowserInfo();
+
+@JS('confirmDelete')
+external bool confirmDelete(String missionText);
+
+@JS('validateMission')
+external String validateMission(String text);

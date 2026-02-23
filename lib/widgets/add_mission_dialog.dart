@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../js/js_bridge.dart';
+
 class AddMissionDialog extends StatefulWidget {
   final Function(String) onAdd;
 
@@ -11,11 +13,27 @@ class AddMissionDialog extends StatefulWidget {
 
 class _AddMissionDialogState extends State<AddMissionDialog> {
   final _controller = TextEditingController();
+  String _errorMessage = '';
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  // Llama JS validateMission() antes de guardar
+  void _handleSubmit() {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+
+    final String error = validateMission(text);
+    if (error.isNotEmpty) {
+      setState(() => _errorMessage = error);
+      return;
+    }
+
+    widget.onAdd(text);
+    Navigator.pop(context);
   }
 
   @override
@@ -35,25 +53,59 @@ class _AddMissionDialogState extends State<AddMissionDialog> {
           fontWeight: FontWeight.bold,
         ),
       ),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        maxLines: 3,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-          hintText: 'Describe la misión...',
-          hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(
-              color: const Color(0xFFFF6B00).withValues(alpha: 0.3),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            maxLines: 3,
+            style: const TextStyle(color: Colors.white),
+            onChanged: (_) {
+              if (_errorMessage.isNotEmpty) {
+                setState(() => _errorMessage = '');
+              }
+            },
+            decoration: InputDecoration(
+              hintText: 'Describe la misión (mín. 10 caracteres)...',
+              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3)),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: _errorMessage.isNotEmpty
+                      ? Colors.redAccent
+                      : const Color(0xFFFF6B00).withValues(alpha: 0.3),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: _errorMessage.isNotEmpty
+                      ? Colors.redAccent
+                      : const Color(0xFFFF6B00),
+                ),
+              ),
             ),
           ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: const BorderSide(color: Color(0xFFFF6B00)),
-          ),
-        ),
+          if (_errorMessage.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(
+                  Icons.warning_amber,
+                  color: Colors.redAccent,
+                  size: 14,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  _errorMessage,
+                  style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
       actions: [
         TextButton(
@@ -71,12 +123,7 @@ class _AddMissionDialogState extends State<AddMissionDialog> {
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-          onPressed: () {
-            if (_controller.text.trim().isNotEmpty) {
-              widget.onAdd(_controller.text.trim());
-              Navigator.pop(context);
-            }
-          },
+          onPressed: _handleSubmit,
           child: const Text(
             'LANZAR',
             style: TextStyle(fontWeight: FontWeight.bold),

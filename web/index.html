@@ -56,6 +56,35 @@
     function getMissionTimestamp() {
       return new Date().toLocaleString();
     }
+
+    // Retorna info del navegador como JSON string
+    function getBrowserInfo() {
+      var browserName = 'Unknown';
+      var ua = navigator.userAgent;
+      if (ua.indexOf('Chrome') > -1) browserName = 'Chrome';
+      else if (ua.indexOf('Firefox') > -1) browserName = 'Firefox';
+      else if (ua.indexOf('Safari') > -1) browserName = 'Safari';
+      else if (ua.indexOf('Edge') > -1) browserName = 'Edge';
+
+      return JSON.stringify({
+        language: navigator.language,
+        browser: browserName,
+        screen: screen.width + 'x' + screen.height
+      });
+    }
+
+    // muestra nativo del navegador para confirmar eliminacion
+    function confirmDelete(missionText) {
+      return window.confirm('¿Abandonar misión?\n"' + missionText + '"');
+    }
+
+    // Valida el texto de la mision, retorna mensaje de error o string vacio si es valido
+    function validateMission(text) {
+      if (text.trim().length < 5) {
+        return 'La misión debe tener al menos 5 caracteres';
+      }
+      return '';
+    }
   </script>
 </body>
 
